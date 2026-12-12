@@ -4,8 +4,8 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 
 ## Status
 
-- Originally written in a Claude cloud session. Firefox tab switching was confirmed working on Felix's Mac (Firefox 154, 2026-12-12). **Chrome, Safari, Arc and the other browsers have not been tested yet.**
-- No GitHub remote yet. Felix plans to publish it as `fsanjuan/alfred-jira` later. The README and the plist `webaddress` already assume that name, so update them if the name changes.
+- Originally written in a Claude cloud session. Firefox tab switching was confirmed working on Felix's Mac (Firefox 154, 2026-12-12). Felix also tested Chrome and Safari successfully. **Arc and the other browsers have not been tested yet.**
+- Public on GitHub as `fsanjuan/alfred-jira`. The README and the plist `webaddress` use that name, so update them if it changes. Pushing a `v*` tag publishes a release.
 
 ## Layout
 
@@ -34,8 +34,7 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 ## Still to verify on the Mac
 
 1. Check that the User Configuration fields show up (the `popupbutton` format for the Browser setting was written from memory).
-2. Chrome/Safari: the first run should trigger the Automation prompt. Test with the issue's tab in a non-front window.
-3. Arc: check that `win.tabs` and `tab.select()` behave as expected.
+2. Arc: check that `win.tabs` and `tab.select()` behave as expected.
 
 ## Next ideas (not done)
 
