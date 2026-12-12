@@ -80,7 +80,7 @@
 
 Also accepts a pasted issue URL, and a bare number (e.g. `jira 123`) when a default project key is set.
 
-Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings &gt; Privacy &amp; Security &gt; Automation). Firefox can't be scripted for tabs: install the Jira Tab Focus add-on from the GitHub release and it will switch to the existing tab instead of keeping a duplicate.</string>
+Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings &gt; Privacy &amp; Security &gt; Automation). Firefox also needs Alfred turned on under Privacy &amp; Security &gt; Accessibility, because its tabs can only be reached that way.</string>
 	<key>uidata</key>
 	<dict>
 		<key>2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11</key>
@@ -161,7 +161,7 @@ Configure the Jira URL and browser under Configure Workflow. The first run asks 
 						<string>Chromium</string>
 					</array>
 					<array>
-						<string>Firefox (needs the Jira Tab Focus add-on)</string>
+						<string>Firefox</string>
 						<string>Firefox</string>
 					</array>
 				</array>

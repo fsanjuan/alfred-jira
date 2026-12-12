@@ -2,12 +2,12 @@
 import plistlib
 kw, sc = "2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11", "8D0A4C77-1E5B-4C0F-A1D2-3B9E5F6A7C22"
 browsers = [("Default browser","default"),("Google Chrome","Google Chrome"),("Safari","Safari"),("Arc","Arc"),
-            ("Brave","Brave Browser"),("Microsoft Edge","Microsoft Edge"),("Vivaldi","Vivaldi"),("Chromium","Chromium"),("Firefox (needs the Jira Tab Focus add-on)","Firefox")]
+            ("Brave","Brave Browser"),("Microsoft Edge","Microsoft Edge"),("Vivaldi","Vivaldi"),("Chromium","Chromium"),("Firefox","Firefox")]
 readme = """Type `jira ABC-123` to jump to that issue. If a tab with the issue is already open in the chosen browser, that tab and its window come to the front; otherwise a new tab opens.
 
 Also accepts a pasted issue URL, and a bare number (e.g. `jira 123`) when a default project key is set.
 
-Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings > Privacy & Security > Automation). Firefox can't be scripted for tabs: install the Jira Tab Focus add-on from the GitHub release and it will switch to the existing tab instead of keeping a duplicate."""
+Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings > Privacy & Security > Automation). Firefox also needs Alfred turned on under Privacy & Security > Accessibility, because its tabs can only be reached that way."""
 info = {
  "bundleid": "io.github.fsanjuan.alfred-jira",
  "name": "Jira: Open or Focus Issue",

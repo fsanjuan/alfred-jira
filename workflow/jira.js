@@ -2,10 +2,16 @@
 // Usage: osascript -l JavaScript jira.js <ISSUE-KEY | number | issue URL>
 ObjC.import('stdlib');
 ObjC.import('AppKit');
+ObjC.import('ApplicationServices');
 
 const CHROMIUM = ['Google Chrome', 'Google Chrome Beta', 'Google Chrome Canary', 'Chromium',
   'Brave Browser', 'Microsoft Edge', 'Vivaldi', 'Opera', 'Arc'];
 const SAFARI = ['Safari', 'Safari Technology Preview'];
+const FIREFOX = {
+  'Firefox': 'org.mozilla.firefox',
+  'Firefox Developer Edition': 'org.mozilla.firefoxdeveloperedition',
+  'Firefox Nightly': 'org.mozilla.nightly',
+};
 
 function env(name) {
   const v = $.getenv(name);
@@ -37,7 +43,53 @@ function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Collects { button, title } for every tab button under el, without entering web pages.
+function firefoxTabs(el, depth) {
+  const roles = el.uiElements.role();
+  const titles = roles.indexOf('AXRadioButton') !== -1 ? el.uiElements.title() : [];
+  let found = [];
+  roles.forEach(function (role, i) {
+    if (role === 'AXRadioButton') {
+      found.push({ button: el.uiElements[i], title: String(titles[i] || '') });
+    } else if (depth > 0 && ['AXGroup', 'AXToolbar', 'AXTabGroup', 'AXSplitGroup'].indexOf(role) !== -1) {
+      found = found.concat(firefoxTabs(el.uiElements[i], depth - 1));
+    }
+  });
+  return found;
+}
+
+// Firefox has no AppleScript access to tabs, so press the tab through macOS Accessibility.
+// That exposes titles, not URLs: Jira issue pages are titled "[ABC-123] Summary - Jira".
+function focusFirefox(bundleId, key) {
+  const proc = Application('System Events').processes.whose({ bundleIdentifier: bundleId })()[0];
+  if (!proc) return false;
+  // Shows the macOS permission prompt if access is missing.
+  if (!$.AXIsProcessTrustedWithOptions($({ AXTrustedCheckOptionPrompt: true }))) {
+    throw new Error('Alfred needs Accessibility permission to switch Firefox tabs');
+  }
+
+  const issueTitle = new RegExp('^\\[' + escapeRe(key) + '\\]', 'i');
+  const codeReview = /(pull|merge) request/i; // PR pages are often titled "[ABC-123] ..." too
+  const matches = [];
+  proc.windows().forEach(function (win) {
+    firefoxTabs(win, 6).forEach(function (tab) {
+      if (issueTitle.test(tab.title)) matches.push({ win: win, button: tab.button, title: tab.title });
+    });
+  });
+  const match = matches.filter(function (m) { return / - Jira$/i.test(m.title); })[0] ||
+    matches.filter(function (m) { return !codeReview.test(m.title); })[0];
+  if (!match) return false;
+
+  try { match.win.attributes.byName('AXMinimized').value = false; } catch (e) {}
+  match.button.actions.byName('AXPress').perform();
+  try { match.win.actions.byName('AXRaise').perform(); } catch (e) {}
+  proc.frontmost = true;
+  return true;
+}
+
 function focusExisting(browser, key) {
+  if (FIREFOX[browser]) return focusFirefox(FIREFOX[browser], key);
+
   const isChromium = CHROMIUM.indexOf(browser) !== -1;
   const isSafari = SAFARI.indexOf(browser) !== -1;
   if (!isChromium && !isSafari) return false;
@@ -105,7 +157,8 @@ function run(argv) {
   try {
     if (focusExisting(browser, key)) return key;
   } catch (e) {
-    // Automation permission missing or browser quirk: fall back to opening a new tab.
+    // Permission missing or browser quirk: log it (visible in Alfred's debugger) and open a new tab.
+    console.log('Could not switch to an existing tab: ' + e.message);
   }
   openNew(browser, url);
   return key;

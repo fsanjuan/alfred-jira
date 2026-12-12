@@ -2,10 +2,10 @@
 
 Type `jira ABC-123` in [Alfred](https://www.alfredapp.com/). If that issue is already open in a browser tab, the tab and its window come to the front. If not, it opens in a new tab.
 
-- Works with Chrome, Safari, Arc, Brave, Edge, Vivaldi and Chromium out of the box, and with Firefox through a small companion add-on.
+- Works with Chrome, Safari, Arc, Brave, Edge, Vivaldi, Chromium and Firefox. No browser add-on needed.
 - Keys are case-insensitive: `jira abc-123` works.
 - Paste a full issue URL instead of a key, or set a default project and type just `jira 123`.
-- Matches the issue page (`/browse/ABC-123`) first, then boards showing it (`?selectedIssue=ABC-123`). `ABC-12` never matches `ABC-123`.
+- Matches the issue page (`/browse/ABC-123`) first, then boards showing it (`?selectedIssue=ABC-123`). Firefox matches on the tab title instead, [see below](#firefox). `ABC-12` never matches `ABC-123`.
 
 ## Install
 
@@ -20,32 +20,34 @@ Type `jira ABC-123` in [Alfred](https://www.alfredapp.com/). If that issue is al
 
 ### Firefox
 
-Firefox has no AppleScript access to its tabs, so the workflow opens the issue in Firefox and the **Jira Tab Focus** add-on takes over. When a new tab opens on an issue that is already open in another tab, the add-on switches to the existing tab and closes the new one.
+Firefox doesn't let other apps read its tabs through AppleScript, so the workflow uses macOS Accessibility instead. Turn Alfred on in System Settings › Privacy & Security › **Accessibility**, and click **OK** when macOS asks whether Alfred may control **System Events**.
 
-Install `jira-tab-focus.xpi` from the [latest release](../../releases/latest) by opening it in Firefox.
+Accessibility shows tab titles, not addresses, so this works a little differently from other browsers:
+- It looks for a tab whose title starts with the issue key, like `[ABC-123] Fix login - Jira`. Pull and merge requests titled the same way are skipped.
+- An issue that is open on a board, or still loading, isn't recognised and opens in a new tab.
+- Firefox windows in another Space or in full screen may not be found.
 
-Good to know:
-- The add-on acts on any newly opened tab that leads to a Jira issue, whether it was opened from Alfred, Slack or a link. It doesn't touch tabs you navigate yourself, or tabs Firefox restores at startup.
-- It needs the "Access browser tabs" permission so it can read tab URLs. It sends nothing anywhere.
-- The add-on also works in Chrome-based browsers, but you don't need it there.
+## Troubleshooting
+
+If you keep getting a new tab for an issue that is already open:
+1. Check the permissions under System Settings › Privacy & Security: **Automation** › Alfred for your browser (for Firefox, **System Events**), plus **Accessibility** › Alfred for Firefox.
+2. Open the workflow in Alfred Preferences, click the bug icon to show the debugger, and run `jira ABC-123` again. If switching failed, the reason is logged there.
 
 ## How it works
 
 - `workflow/jira.js` (JXA) reads the configuration from Alfred's environment, normalises the key, looks through the tabs of the chosen browser and focuses a match. If there's no match, it runs `open -a <browser> <url>`.
-- `firefox-extension/` is a Manifest V3 WebExtension with one background script.
+- For Firefox it finds and presses the tab through macOS Accessibility.
 
 ## Development
 
 ```sh
 python3 scripts/gen_info_plist.py   # regenerate workflow/info.plist after changing settings
-./scripts/build.sh                  # build dist/*.alfredworkflow and the unsigned add-on zip
+./scripts/build.sh                  # build dist/*.alfredworkflow
 ```
-
-To try the add-on unsigned, go to `about:debugging` › This Firefox › Load Temporary Add-on and pick `firefox-extension/manifest.json`.
 
 ### Releasing
 
-Push a `v*` tag. The release workflow builds the Alfred workflow and attaches it to a GitHub release. To include a signed Firefox add-on, add `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets. You can get them free at [addons.mozilla.org API keys](https://addons.mozilla.org/developers/addon/api/key/). Self-distributed add-ons are signed automatically, with no review queue. Bump `version` in `firefox-extension/manifest.json` for each signed release, because Mozilla won't sign the same version twice.
+Push a `v*` tag. The release workflow builds the Alfred workflow and attaches it to a GitHub release.
 
 ## License
 
