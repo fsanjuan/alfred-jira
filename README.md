@@ -43,11 +43,14 @@ If you keep getting a new tab for an issue that is already open:
 ```sh
 python3 scripts/gen_info_plist.py   # regenerate workflow/info.plist after changing settings
 ./scripts/build.sh                  # build dist/*.alfredworkflow
+node --test                         # run the tests (Node 18 or later)
 ```
+
+The tests fake macOS and the browsers, so they check the script's logic but not that a real browser behaves as expected.
 
 ### Releasing
 
-Push a `v*` tag. The release workflow builds the Alfred workflow and attaches it to a GitHub release.
+Push a `v*` tag. The release workflow runs the tests, builds the Alfred workflow and attaches it to a GitHub release.
 
 ## License
 

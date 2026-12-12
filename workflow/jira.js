@@ -1,6 +1,5 @@
 // Open a Jira issue in the browser, focusing an existing tab if one is already open.
 // Usage: osascript -l JavaScript jira.js <ISSUE-KEY | number | issue URL>
-ObjC.import('stdlib');
 ObjC.import('AppKit');
 ObjC.import('ApplicationServices');
 
@@ -14,8 +13,9 @@ const FIREFOX = {
 };
 
 function env(name) {
-  const v = $.getenv(name);
-  return v ? String(v).trim() : '';
+  // Not $.getenv, which throws when the variable is unset.
+  const v = ObjC.unwrap($.NSProcessInfo.processInfo.environment.objectForKey(name));
+  return v ? v.trim() : '';
 }
 
 function defaultBrowserName() {
@@ -133,21 +133,30 @@ function focusExisting(browser, key) {
   return false;
 }
 
+// Returns the issue key for what was typed or pasted, or null for a URL with no key in it.
+function parseKey(input, defaultProject) {
+  // Where Jira puts the key in its URLs. Checked first, because other parts can look like keys.
+  const inJiraUrl = input.match(/(?:\/browse\/|[?&]selectedIssue=)([A-Za-z][A-Za-z0-9_]*-\d+)/i);
+  if (inJiraUrl) return inJiraUrl[1].toUpperCase();
+
+  // Never read the key out of a URL's host name (jira-2.example.com).
+  const host = /^https?:\/\/[^/?#]+/i;
+  const m = input.replace(host, '').match(/[A-Za-z][A-Za-z0-9_]*-\d+/);
+  if (m) return m[0].toUpperCase();
+  if (host.test(input)) return null;
+
+  if (/^\d+$/.test(input) && defaultProject) return defaultProject.toUpperCase() + '-' + input;
+  return input.toUpperCase();
+}
+
 function run(argv) {
   const input = (argv[0] || '').trim();
   const base = env('jira_base_url').replace(/\/+$/, '');
   if (!base) return 'Set the Jira server URL in the workflow configuration first.';
   if (!input) return 'Type an issue key, e.g. jira ABC-123';
 
-  let key;
-  const m = input.match(/([A-Za-z][A-Za-z0-9_]*-\d+)/);
-  if (m) {
-    key = m[1].toUpperCase();
-  } else if (/^\d+$/.test(input) && env('default_project')) {
-    key = env('default_project').toUpperCase() + '-' + input;
-  } else {
-    key = input.toUpperCase();
-  }
+  const key = parseKey(input, env('default_project'));
+  if (!key) return 'No issue key found in that URL.';
 
   const url = base + '/browse/' + encodeURIComponent(key);
 

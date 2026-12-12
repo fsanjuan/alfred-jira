@@ -11,12 +11,13 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 
 - `workflow/jira.js` is the JXA script that does all the work. Alfred runs it via bash: `/usr/bin/osascript -l JavaScript ./jira.js "$1"`.
 - `workflow/info.plist` is **generated** by `scripts/gen_info_plist.py`. Edit the generator, not the plist. The object UIDs are fixed so diffs stay stable.
+- `test/jira.test.js` runs `jira.js` in Node with `$`, `ObjC` and `Application` faked. `.github/workflows/test.yml` runs it on pushes and PRs, and `release.yml` runs it before publishing.
 - `scripts/build.sh` zips the workflow into `dist/`. `.github/workflows/release.yml` builds and attaches it on `v*` tags.
 
 ## Design decisions
 
 - **Config** comes from Alfred User Configuration, which Alfred passes as env vars: `jira_base_url` (required), `browser` (`default` means the system default browser via NSWorkspace; other values are app names like "Google Chrome" or "Brave Browser"), and `default_project` (optional, so `jira 123` becomes `ABC-123`).
-- **Key parsing:** the first `[A-Za-z][A-Za-z0-9_]*-\d+` in the input wins, so pasted URLs work. The key is uppercased.
+- **Key parsing:** a key after `/browse/` or `selectedIssue=` wins. Otherwise it's the first `[A-Za-z][A-Za-z0-9_]*-\d+`, never taken from a URL's host name. A URL with no key opens nothing. The key is uppercased.
 - **Tab matching:** first `/browse/KEY`, then `?selectedIssue=KEY` (boards). It uses a `(?![0-9])` lookahead so ABC-12 doesn't match ABC-123, and is case-insensitive.
 - **Focusing:** Chromium browsers use `activeTabIndex` plus `window.index = 1`. Safari uses `currentTab`. Arc uses `tab.select()`. Then `activate()`. If anything throws (for example, no Automation permission), it falls back to opening a new tab with `open -a <browser> <url>`.
 - **Firefox approach:** Firefox has no AppleScript tab access, so `focusFirefox` walks its Accessibility tree through System Events and performs `AXPress` on the tab's `AXRadioButton`. Alfred needs the Accessibility permission plus Automation for System Events. Only titles are available, so it matches `^\[KEY\]`, preferring titles ending in "- Jira" and skipping pull/merge requests. Boards (`selectedIssue`) can't be matched.
@@ -26,7 +27,7 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 
 ## Testing
 
-- There are no automated tests in the repo. Check syntax with `osacompile -l JavaScript -o "$TMPDIR/x.scpt" workflow/jira.js` and `plutil -lint workflow/info.plist`.
+- Run `node --test`. The fakes encode what we assume browsers do, so a pass doesn't show that a real browser works. The `macos` CI job also runs the real script in ways that open nothing. Check syntax on a Mac with `osacompile -l JavaScript -o "$TMPDIR/x.scpt" workflow/jira.js` and `plutil -lint workflow/info.plist`.
 - Test Firefox switching through Alfred, not by running `osascript` from a terminal or editor: macOS applies the Accessibility permission of the app that launched it, so it fails with "not allowed assistive access" unless that app has it too.
 - After `./scripts/build.sh`, double-click `dist/Jira-Open-or-Focus.alfredworkflow` to replace the installed copy. Edits in the repo don't reach Alfred until then.
 

@@ -1,0 +1,49 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call: # also run by release.yml, before publishing
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: node --test
+
+      - name: Check info.plist matches its generator
+        run: |
+          python3 scripts/gen_info_plist.py
+          git diff --exit-code workflow/info.plist
+
+      - name: Build workflow
+        run: ./scripts/build.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile the script and lint the plist
+        run: |
+          osacompile -l JavaScript -o "$RUNNER_TEMP/jira.scpt" workflow/jira.js
+          plutil -lint workflow/info.plist
+
+      # Real macOS, unlike the tests. Neither run opens anything.
+      - name: Run the script with settings unset
+        run: |
+          out=$(osascript -l JavaScript workflow/jira.js ABC-1)
+          test "$out" = "Set the Jira server URL in the workflow configuration first."
+          out=$(jira_base_url=https://jira.invalid osascript -l JavaScript workflow/jira.js https://jira.invalid/dashboard)
+          test "$out" = "No issue key found in that URL."
