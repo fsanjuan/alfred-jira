@@ -15,7 +15,15 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the workflow version
+        run: |
+          version=$(python3 -c 'import plistlib; print(plistlib.load(open("workflow/info.plist", "rb"))["version"])')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match workflow version $version (set in scripts/gen_info_plist.py)"
+            exit 1
+          fi
 
       - name: Build workflow
         run: ./scripts/build.sh

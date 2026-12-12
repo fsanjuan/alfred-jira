@@ -11,8 +11,8 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 
 - `workflow/jira.js` is the JXA script that does all the work. Alfred runs it via bash: `/usr/bin/osascript -l JavaScript ./jira.js "$1"`.
 - `workflow/info.plist` is **generated** by `scripts/gen_info_plist.py`. Edit the generator, not the plist. The object UIDs are fixed so diffs stay stable.
-- `test/jira.test.js` runs `jira.js` in Node with `$`, `ObjC` and `Application` faked. `.github/workflows/test.yml` runs it on pushes and PRs, and `release.yml` runs it before publishing.
-- `scripts/build.sh` zips the workflow into `dist/`. `.github/workflows/release.yml` builds and attaches it on `v*` tags.
+- `test/jira.test.js` runs `jira.js` in Node with `$`, `ObjC` and `Application` faked. `.github/workflows/test.yml` runs it on PRs and pushes to `main`, along with shellcheck, actionlint and a build that's attached to the run. `release.yml` runs the same checks before publishing.
+- `scripts/build.sh` zips the workflow into `dist/`. `.github/workflows/release.yml` builds and attaches it on `v*` tags. The tag must match `version` in the generator.
 
 ## Design decisions
 

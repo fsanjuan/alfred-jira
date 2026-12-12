@@ -2,20 +2,36 @@ name: Test
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
   workflow_call: # also run by release.yml, before publishing
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run for the previous one.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint the shell script
+        run: shellcheck scripts/build.sh
+
+      - name: Lint the GitHub workflows
+        uses: docker://rhysd/actionlint:1.7.12
+
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -30,10 +46,16 @@ jobs:
       - name: Build workflow
         run: ./scripts/build.sh
 
+      # Lets you download and try the build from a pull request.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jira-Open-or-Focus
+          path: dist/Jira-Open-or-Focus.alfredworkflow
+
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compile the script and lint the plist
         run: |
