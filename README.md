@@ -50,7 +50,7 @@ The tests fake macOS and the browsers, so they check the script's logic but not 
 
 ### Releasing
 
-Push a `v*` tag. The release workflow runs the tests, builds the Alfred workflow and attaches it to a GitHub release.
+Set `version` in `scripts/gen_info_plist.py`, regenerate the plist, and push a matching tag (version `1.0` is tag `v1.0`). The release workflow runs the tests, builds the Alfred workflow and attaches it to a GitHub release.
 
 ## License
 
