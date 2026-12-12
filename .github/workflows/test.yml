@@ -66,6 +66,8 @@ jobs:
       - name: Run the script with settings unset
         run: |
           out=$(osascript -l JavaScript workflow/jira.js ABC-1)
-          test "$out" = "Set the Jira server URL in the workflow configuration first."
+          test "$out" = "Set the Jira URL first. Choose Configure Workflow in Alfred Preferences"
           out=$(jira_base_url=https://jira.invalid osascript -l JavaScript workflow/jira.js https://jira.invalid/dashboard)
-          test "$out" = "No issue key found in that URL."
+          test "$out" = "Not an issue key. Try jira TEST-1234 or jira test 1234"
+          out=$(jira_base_url=https://jira.invalid osascript -l JavaScript workflow/jira.js --filter 'test 1234')
+          echo "$out" | python3 -c 'import json,sys; assert json.load(sys.stdin)["items"][0]["arg"] == "TEST-1234"'

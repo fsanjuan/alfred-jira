@@ -3,7 +3,8 @@
 Type `jira ABC-123` in [Alfred](https://www.alfredapp.com/). If that issue is already open in a browser tab, the tab and its window come to the front. If not, it opens in a new tab.
 
 - Works with Chrome, Safari, Arc, Brave, Edge, Vivaldi, Chromium and Firefox. No browser add-on needed.
-- Keys are case-insensitive: `jira abc-123` works.
+- Keys are case-insensitive, and a space works in place of the dash: `jira abc-123` and `jira abc 123` both work.
+- Alfred shows which issue will open as you type. Anything else, such as `jira abc 123 45`, shows the expected format and opens nothing.
 - Paste a full issue URL instead of a key, or set a default project and type just `jira 123`.
 - Matches the issue page (`/browse/ABC-123`) first, then boards showing it (`?selectedIssue=ABC-123`). Firefox matches on the tab title instead, [see below](#firefox). `ABC-12` never matches `ABC-123`.
 

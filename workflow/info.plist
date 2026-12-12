@@ -33,23 +33,51 @@
 		<dict>
 			<key>config</key>
 			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
 				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
 				<integer>0</integer>
 				<key>keyword</key>
 				<string>jira</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string></string>
+				<key>script</key>
+				<string>/usr/bin/osascript -l JavaScript ./jira.js --filter "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
 				<key>subtext</key>
-				<string>Focus the open tab or open a new one</string>
-				<key>text</key>
-				<string>Open Jira issue {query}</string>
+				<string>Type a key: TEST-1234 or test 1234</string>
+				<key>title</key>
+				<string>Open Jira issue</string>
+				<key>type</key>
+				<integer>0</integer>
 				<key>withspace</key>
 				<true/>
 			</dict>
 			<key>type</key>
-			<string>alfred.workflow.input.keyword</string>
+			<string>alfred.workflow.input.scriptfilter</string>
 			<key>uid</key>
 			<string>2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11</string>
 			<key>version</key>
-			<integer>1</integer>
+			<integer>3</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -76,9 +104,9 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Type `jira ABC-123` to jump to that issue. If a tab with the issue is already open in the chosen browser, that tab and its window come to the front; otherwise a new tab opens.
+	<string>Type `jira ABC-123` or `jira abc 123` to jump to that issue. If a tab with the issue is already open in the chosen browser, that tab and its window come to the front; otherwise a new tab opens.
 
-Also accepts a pasted issue URL, and a bare number (e.g. `jira 123`) when a default project key is set.
+Also accepts a pasted issue URL, and a bare number (e.g. `jira 123`) when a default project key is set. Alfred shows which issue will open as you type; anything else shows the expected format and does nothing.
 
 Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings &gt; Privacy &amp; Security &gt; Automation). Firefox also needs Alfred turned on under Privacy &amp; Security &gt; Accessibility, because its tabs can only be reached that way.</string>
 	<key>uidata</key>
@@ -200,7 +228,7 @@ Configure the Jira URL and browser under Configure Workflow. The first run asks 
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>webaddress</key>
 	<string>https://github.com/fsanjuan/alfred-jira</string>
 </dict>

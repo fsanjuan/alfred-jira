@@ -1,5 +1,6 @@
 // Open a Jira issue in the browser, focusing an existing tab if one is already open.
-// Usage: osascript -l JavaScript jira.js <ISSUE-KEY | number | issue URL>
+// Usage: osascript -l JavaScript jira.js <ISSUE-KEY | "PROJECT number" | number | issue URL>
+//        osascript -l JavaScript jira.js --filter <same>   (what Alfred shows while you type)
 ObjC.import('AppKit');
 ObjC.import('ApplicationServices');
 
@@ -133,30 +134,58 @@ function focusExisting(browser, key) {
   return false;
 }
 
-// Returns the issue key for what was typed or pasted, or null for a URL with no key in it.
+const HINT = 'Try jira TEST-1234 or jira test 1234';
+
+// Returns the issue key for what was typed or pasted, or null if it isn't clearly one issue.
+// Anything extra is rejected, so that a typo never opens the wrong issue.
 function parseKey(input, defaultProject) {
+  // Typed: test-1234 or test 1234.
+  const typed = input.match(/^([A-Za-z][A-Za-z0-9_]*)(?:-|\s+)(\d+)$/);
+  if (typed) return (typed[1] + '-' + typed[2]).toUpperCase();
+  if (/^\d+$/.test(input)) return defaultProject ? defaultProject.toUpperCase() + '-' + input : null;
+
+  // Otherwise it has to be a pasted URL, and those have no spaces.
+  if (/\s/.test(input)) return null;
+
   // Where Jira puts the key in its URLs. Checked first, because other parts can look like keys.
   const inJiraUrl = input.match(/(?:\/browse\/|[?&]selectedIssue=)([A-Za-z][A-Za-z0-9_]*-\d+)/i);
   if (inJiraUrl) return inJiraUrl[1].toUpperCase();
 
   // Never read the key out of a URL's host name (jira-2.example.com).
   const host = /^https?:\/\/[^/?#]+/i;
+  if (!host.test(input)) return null;
   const m = input.replace(host, '').match(/[A-Za-z][A-Za-z0-9_]*-\d+/);
-  if (m) return m[0].toUpperCase();
-  if (host.test(input)) return null;
+  return m ? m[0].toUpperCase() : null;
+}
 
-  if (/^\d+$/.test(input) && defaultProject) return defaultProject.toUpperCase() + '-' + input;
-  return input.toUpperCase();
+// Either the key to open, or what is wrong and how to fix it.
+function interpret(input) {
+  if (!env('jira_base_url')) {
+    return { error: 'Set the Jira URL first', help: 'Choose Configure Workflow in Alfred Preferences' };
+  }
+  if (!input) return { error: 'Type an issue key', help: HINT };
+  const key = parseKey(input, env('default_project'));
+  return key ? { key: key } : { error: 'Not an issue key', help: HINT };
+}
+
+// The single row Alfred shows under the keyword. An invalid row does nothing on Enter.
+function filterResults(input) {
+  const r = interpret(input);
+  const item = r.key
+    ? { title: 'Open ' + r.key, subtitle: 'Focus the open tab, or open a new one', arg: r.key, valid: true }
+    : { title: r.error, subtitle: r.help, valid: false };
+  return JSON.stringify({ items: [item] });
 }
 
 function run(argv) {
-  const input = (argv[0] || '').trim();
-  const base = env('jira_base_url').replace(/\/+$/, '');
-  if (!base) return 'Set the Jira server URL in the workflow configuration first.';
-  if (!input) return 'Type an issue key, e.g. jira ABC-123';
+  const filtering = argv[0] === '--filter';
+  const input = (argv[filtering ? 1 : 0] || '').trim();
+  if (filtering) return filterResults(input);
 
-  const key = parseKey(input, env('default_project'));
-  if (!key) return 'No issue key found in that URL.';
+  const r = interpret(input);
+  if (!r.key) return r.error + '. ' + r.help;
+  const key = r.key;
+  const base = env('jira_base_url').replace(/\/+$/, '');
 
   const url = base + '/browse/' + encodeURIComponent(key);
 

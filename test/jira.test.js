@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'workflow', 'jira.js')
 const BASE = 'https://acme.atlassian.net';
 
 // Runs the script once and reports what it did.
-function jira(input, { env = {}, apps = {}, trusted = true, defaultBrowser = 'Google Chrome' } = {}) {
+function jira(input, { env = {}, apps = {}, trusted = true, defaultBrowser = 'Google Chrome', filter = false } = {}) {
   const vars = { jira_base_url: BASE, browser: 'Google Chrome', ...env };
   const commands = [];
   const logs = [];
@@ -32,7 +32,7 @@ function jira(input, { env = {}, apps = {}, trusted = true, defaultBrowser = 'Go
     console: { log: (m) => logs.push(m) },
   });
   vm.runInContext(source, context);
-  context.argv = [input];
+  context.argv = filter ? ['--filter', input] : [input];
   return { result: vm.runInContext('run(argv)', context), commands, logs };
 }
 
@@ -118,7 +118,7 @@ test('adds the default project to a bare number', () => {
 test('opens nothing for a URL without a key', () => {
   const { commands, result } = jira('https://jira-2.example.com/dashboard');
   assert.deepEqual(commands, []);
-  assert.match(result, /No issue key/);
+  assert.match(result, /Not an issue key/);
 });
 
 test('opens nothing until the Jira URL is set', () => {
@@ -133,6 +133,68 @@ test('keeps the context path of the Jira URL', () => {
 test('uses the system default browser when asked to', () => {
   const run = jira('ABC-1', { env: { browser: 'default' }, defaultBrowser: 'Safari' });
   assert.deepEqual(run.commands, [openCommand('ABC-1', { browser: 'Safari' })]);
+});
+
+for (const input of ['test 1234', 'TEST 1234', 'test   1234', '  test-1234  ']) {
+  test(`reads the key from "${input}"`, () => {
+    assert.deepEqual(jira(input).commands, [openCommand('TEST-1234')]);
+  });
+}
+
+const NOT_A_KEY = [
+  'test 1234 23',
+  'test-1234 23',
+  'test 1234-23',
+  'test1234',
+  'test',
+  '1234', // no default project
+  '[TEST-1234] Fix login',
+  `${BASE}/browse/TEST-1234 23`,
+];
+
+for (const input of NOT_A_KEY) {
+  test(`opens and focuses nothing for "${input}"`, () => {
+    const app = browserApp([`${BASE}/browse/TEST-1234`]);
+    const run = jira(input, { apps: { 'Google Chrome': app } });
+    assert.deepEqual(run.commands, []);
+    assert.equal(focusedUrl(app), null);
+    assert.match(run.result, /Try jira TEST-1234 or jira test 1234/);
+  });
+}
+
+// --- What Alfred shows while you type ---
+
+const row = (input, options) => {
+  const run = jira(input, { ...options, filter: true });
+  assert.deepEqual(run.commands, []);
+  const { items } = JSON.parse(run.result);
+  assert.equal(items.length, 1);
+  return items[0];
+};
+
+test('offers to open the issue', () => {
+  const item = row('test 1234');
+  assert.equal(item.title, 'Open TEST-1234');
+  assert.equal(item.arg, 'TEST-1234');
+  assert.equal(item.valid, true);
+});
+
+test('shows the format, and cannot be actioned, for bad input', () => {
+  const item = row('test 1234 23');
+  assert.equal(item.title, 'Not an issue key');
+  assert.equal(item.subtitle, 'Try jira TEST-1234 or jira test 1234');
+  assert.equal(item.valid, false);
+  assert.equal(item.arg, undefined);
+});
+
+test('asks for a key before anything is typed', () => {
+  assert.equal(row('').title, 'Type an issue key');
+});
+
+test('asks for the Jira URL when it is not set', () => {
+  const item = row('test-1234', { env: { jira_base_url: '' } });
+  assert.equal(item.title, 'Set the Jira URL first');
+  assert.equal(item.valid, false);
 });
 
 // --- Chrome, Safari and Arc ---
