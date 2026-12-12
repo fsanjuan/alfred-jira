@@ -17,7 +17,8 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 ## Design decisions
 
 - **Config** comes from Alfred User Configuration, which Alfred passes as env vars: `jira_base_url` (required), `browser` (`default` means the system default browser via NSWorkspace; other values are app names like "Google Chrome" or "Brave Browser"), and `default_project` (optional, so `jira 123` becomes `ABC-123`).
-- **Key parsing:** a key after `/browse/` or `selectedIssue=` wins. Otherwise it's the first `[A-Za-z][A-Za-z0-9_]*-\d+`, never taken from a URL's host name. A URL with no key opens nothing. The key is uppercased.
+- **Key parsing:** strict, so a typo never opens the wrong issue. Accepted: `KEY-123` or `key 123` as the whole input, a bare number with a default project, or a pasted URL (no spaces). In a URL, a key after `/browse/` or `selectedIssue=` wins, and the host name is never read. Pasted ticket titles are deliberately rejected.
+- **Input** is an Alfred Script Filter: `jira.js --filter` returns one row, invalid (Enter does nothing) when there's no key. It runs as you type, so it must not script any app. A valid row passes the key to `jira.js`.
 - **Tab matching:** first `/browse/KEY`, then `?selectedIssue=KEY` (boards). It uses a `(?![0-9])` lookahead so ABC-12 doesn't match ABC-123, and is case-insensitive.
 - **Focusing:** Chromium browsers use `activeTabIndex` plus `window.index = 1`. Safari uses `currentTab`. Arc uses `tab.select()`. Then `activate()`. If anything throws (for example, no Automation permission), it falls back to opening a new tab with `open -a <browser> <url>`.
 - **Firefox approach:** Firefox has no AppleScript tab access, so `focusFirefox` walks its Accessibility tree through System Events and performs `AXPress` on the tab's `AXRadioButton`. Alfred needs the Accessibility permission plus Automation for System Events. Only titles are available, so it matches `^\[KEY\]`, preferring titles ending in "- Jira" and skipping pull/merge requests. Boards (`selectedIssue`) can't be matched.
@@ -39,4 +40,3 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 ## Next ideas (not done)
 
 - A workflow icon (`icon.png` in `workflow/`).
-- Possibly a Script Filter that shows the resolved key/URL before running.
