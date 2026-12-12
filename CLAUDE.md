@@ -32,6 +32,15 @@ Alfred workflow: `jira ABC-123` focuses the browser tab that already shows that 
 - Test Firefox switching through Alfred, not by running `osascript` from a terminal or editor: macOS applies the Accessibility permission of the app that launched it, so it fails with "not allowed assistive access" unless that app has it too.
 - After `./scripts/build.sh`, double-click `dist/Jira-Open-or-Focus.alfredworkflow` to replace the installed copy. Edits in the repo don't reach Alfred until then.
 
+## Repository rules
+
+Set as GitHub rulesets (Settings > Rules), so they aren't visible in the code.
+
+- **`main`** only changes through a PR, with `lint`, `test` and `macos` passing on an up-to-date branch. No approvals are required, force pushes and deletion are blocked, and nobody can bypass it.
+- **If you rename a job in `test.yml`,** update the required checks in the ruleset too, or PRs will wait forever for the old name.
+- **`v*` tags** can't be moved or deleted. If a release has bad code, publish a new version. A mistyped tag can only be removed by disabling the tag ruleset for a moment.
+- Merged branches are deleted automatically.
+
 ## Still to verify on the Mac
 
 1. Check that the User Configuration fields show up (the `popupbutton` format for the Browser setting was written from memory).
