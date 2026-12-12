@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>io.github.fsanjuan.alfred-jira</string>
+	<key>category</key>
+	<string>Productivity</string>
+	<key>connections</key>
+	<dict>
+		<key>2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>8D0A4C77-1E5B-4C0F-A1D2-3B9E5F6A7C22</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>fsanjuan</string>
+	<key>description</key>
+	<string>jira ABC-123: focus the open tab, or open a new one</string>
+	<key>name</key>
+	<string>Jira: Open or Focus Issue</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>jira</string>
+				<key>subtext</key>
+				<string>Focus the open tab or open a new one</string>
+				<key>text</key>
+				<string>Open Jira issue {query}</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>script</key>
+				<string>/usr/bin/osascript -l JavaScript ./jira.js "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>8D0A4C77-1E5B-4C0F-A1D2-3B9E5F6A7C22</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Type `jira ABC-123` to jump to that issue. If a tab with the issue is already open in the chosen browser, that tab and its window come to the front; otherwise a new tab opens.
+
+Also accepts a pasted issue URL, and a bare number (e.g. `jira 123`) when a default project key is set.
+
+Configure the Jira URL and browser under Configure Workflow. The first run asks to let Alfred control your browser: allow it (System Settings &gt; Privacy &amp; Security &gt; Automation). Firefox can't be scripted for tabs: install the Jira Tab Focus add-on from the GitHub release and it will switch to the existing tab instead of keeping a duplicate.</string>
+	<key>uidata</key>
+	<dict>
+		<key>2B6C8F0E-6C1A-4E39-9B57-6E3F7F0D2A11</key>
+		<dict>
+			<key>xpos</key>
+			<integer>40</integer>
+			<key>ypos</key>
+			<integer>40</integer>
+		</dict>
+		<key>8D0A4C77-1E5B-4C0F-A1D2-3B9E5F6A7C22</key>
+		<dict>
+			<key>xpos</key>
+			<integer>240</integer>
+			<key>ypos</key>
+			<integer>40</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>https://yourco.atlassian.net</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Your Jira server, e.g. https://jira.example.com or https://yourco.atlassian.net</string>
+			<key>label</key>
+			<string>Jira URL</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>jira_base_url</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>default</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>Default browser</string>
+						<string>default</string>
+					</array>
+					<array>
+						<string>Google Chrome</string>
+						<string>Google Chrome</string>
+					</array>
+					<array>
+						<string>Safari</string>
+						<string>Safari</string>
+					</array>
+					<array>
+						<string>Arc</string>
+						<string>Arc</string>
+					</array>
+					<array>
+						<string>Brave</string>
+						<string>Brave Browser</string>
+					</array>
+					<array>
+						<string>Microsoft Edge</string>
+						<string>Microsoft Edge</string>
+					</array>
+					<array>
+						<string>Vivaldi</string>
+						<string>Vivaldi</string>
+					</array>
+					<array>
+						<string>Chromium</string>
+						<string>Chromium</string>
+					</array>
+					<array>
+						<string>Firefox (needs the Jira Tab Focus add-on)</string>
+						<string>Firefox</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Browser to search for open tabs and to open new ones in</string>
+			<key>label</key>
+			<string>Browser</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>browser</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>ABC</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Optional. With e.g. ABC set, `jira 123` opens ABC-123</string>
+			<key>label</key>
+			<string>Default project</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>default_project</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array/>
+	<key>version</key>
+	<string>1.0</string>
+	<key>webaddress</key>
+	<string>https://github.com/fsanjuan/alfred-jira</string>
+</dict>
+</plist>
